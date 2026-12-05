@@ -2,6 +2,7 @@
 import base64
 
 from odoo import http
+from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
@@ -28,6 +29,16 @@ class ClientRecordsPortal(CustomerPortal):
             return None
         return photo
 
+    def _visits_to_authorize(self):
+        """With photo authorization at each visit: today's visits that have
+        photos and no authorization yet, which the client may authorize
+        themselves while they're at the visit."""
+        if not request.env["practice.photo"].sudo()._per_visit_rule():
+            return request.env["practice.session"]
+        sessions = request.env["practice.session"].sudo().search([
+            ("partner_id", "=", self._client().id), ("photo_ids", "!=", False)])
+        return sessions.filtered(lambda s: s._is_today() and not s.photo_auth_ok)
+
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         if "client_record_count" in counters:
@@ -43,6 +54,14 @@ class ClientRecordsPortal(CustomerPortal):
             "notes": self._shared_notes(),
             "photos": self._shared_photos(),
             "saved": kw.get("saved"),
+            "photo_rule": request.env["practice.photo"].sudo()._per_visit_rule(),
+            "visits_to_authorize": self._visits_to_authorize(),
+            "release_wording": request.env["practice.consent.form"].sudo().search(
+                [("kind", "=", "photo_release")], limit=1).body,
+            "authorized": kw.get("authorized"),
+            "error": {"visit": "This photo's visit has no photo authorization, so it can't "
+                               "be used in marketing.",
+                      "agree": "Tick the box to give your permission."}.get(kw.get("error")),
         })
         return request.render("practice_client_portal.portal_my_records", values)
 
@@ -66,5 +85,21 @@ class ClientRecordsPortal(CustomerPortal):
         photo = self._my_photo(photo_id)
         if not photo:
             raise request.not_found()
-        photo._portal_set_marketing(allow == "1")
+        try:
+            photo._portal_set_marketing(allow == "1")
+        except UserError:
+            return request.redirect("/my/records?error=visit#photos")
         return request.redirect("/my/records?saved=1#photos")
+
+    @http.route(["/my/records/visit/<int:session_id>/photo-authorization"], type="http",
+                auth="user", website=True, methods=["POST"])
+    def my_visit_photo_authorization(self, session_id, agree=None, **kw):
+        """The client authorizes marketing use of today's visit's photos, in
+        their portal, while at the visit."""
+        session = request.env["practice.session"].sudo().browse(int(session_id)).exists()
+        if not session or session not in self._visits_to_authorize():
+            raise request.not_found()
+        if not agree:
+            return request.redirect("/my/records?error=agree#photos")
+        session._authorize_photos("Client, in their portal on the day of the visit")
+        return request.redirect("/my/records?authorized=1#photos")

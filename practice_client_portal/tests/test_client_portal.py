@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 import base64
 import re
+from datetime import timedelta
 
+from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
@@ -223,3 +225,121 @@ class TestOneReleaseManyPhotos(TestClientPortal):
         with self.assertRaises(UserError):
             self.env["practice.photo.release.wizard"].with_context(
                 active_ids=(self.treatment.photo_ids | other.photo_ids).ids).create({})
+
+
+@tagged("post_install", "-at_install")
+class TestPhotoAuthorizationPerVisit(HttpCase):
+    """California: a photo may be used in marketing only when the client
+    authorized it at the visit the photo was taken."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        portal = cls.env.ref("base.group_portal")
+        cls.client_user = cls.env["res.users"].create({
+            "name": "Kim Rivera", "login": "kim_ca", "password": "kim_ca_pw1234",
+            "email": "kim@example.com", "group_ids": [(6, 0, [portal.id])]})
+        cls.client = cls.client_user.partner_id
+        cls.client.is_client = True
+        cls.plan = cls.env["practice.plan"].create({"partner_id": cls.client.id})
+        cls.visit = cls._visit()
+        cls.other_visit = cls._visit()
+
+    @classmethod
+    def _visit(cls, **values):
+        photo = cls.env["ir.attachment"].create({
+            "name": "after.png", "datas": PNG, "mimetype": "image/png"})
+        return cls.env["practice.session"].create({
+            "plan_id": cls.plan.id, "after_photo_ids": [(6, 0, [photo.id])], **values})
+
+    def _rule_on(self):
+        self.env.company.practice_photo_auth_per_visit = True
+
+    def _record(self, visit, method="paper"):
+        wizard = self.env["practice.visit.photo.auth.wizard"].with_context(
+            default_session_id=visit.id).create({"method": method})
+        wizard.action_record()
+
+    def test_turning_it_on_ends_permission_from_a_standing_choice(self):
+        photo = self.visit.photo_ids
+        photo._portal_set_marketing(True)
+        self.assertTrue(photo.marketing_ok)
+        self._rule_on()
+        self.assertFalse(photo.marketing_ok)
+        self.assertIn("at each visit", photo.message_ids[0].body)
+
+    def test_a_california_practice_starts_with_it_on(self):
+        from odoo.addons.practice_client_portal.hooks import enable_for_california
+        company = self.env.company
+        company.write({"country_id": self.env.ref("base.us").id,
+                       "state_id": self.env.ref("base.state_us_5").id})
+        enable_for_california(self.env)
+        self.assertTrue(company.practice_photo_auth_per_visit)
+
+    def test_the_client_cant_allow_a_photo_from_an_unauthorized_visit(self):
+        self._rule_on()
+        with self.assertRaises(UserError):
+            self.visit.photo_ids._portal_set_marketing(True)
+        self.assertFalse(self.visit.photo_ids.marketing_ok)
+
+    def test_recording_the_visit_authorization_covers_that_visit_only(self):
+        self._rule_on()
+        self._record(self.visit)
+        self.assertTrue(self.visit.photo_auth_ok)
+        self.assertTrue(self.visit.photo_ids.marketing_ok)
+        self.assertEqual(self.visit.photo_ids.marketing_source, "signed_form")
+        self.assertFalse(self.other_visit.photo_ids.marketing_ok)
+        release = self.visit.photo_release_ids
+        self.assertEqual(release.signature_method, "Signed a paper form at the visit")
+        # A photo added to the authorized visit later is covered too.
+        later = self.env["ir.attachment"].create({
+            "name": "later.png", "datas": PNG, "mimetype": "image/png"})
+        self.visit.after_photo_ids = [(4, later.id)]
+        added = self.visit.photo_ids.filtered(lambda p: p.attachment_id == later)
+        self.assertTrue(added.marketing_ok)
+
+    def test_a_release_covering_all_photos_doesnt_count(self):
+        self._rule_on()
+        self.env["practice.consent"].create({
+            "plan_id": self.plan.id, "consent_type": "photo_release", "signed": True,
+            "covers_all_photos": True})
+        self.assertFalse(any((self.visit | self.other_visit).photo_ids.mapped("marketing_ok")))
+
+    def test_another_visits_release_is_refused_by_hand(self):
+        self._rule_on()
+        self._record(self.other_visit)
+        with self.assertRaises(UserError):
+            self.visit.photo_ids.marketing_consent_id = self.other_visit.photo_release_ids
+
+    def test_the_client_can_still_withdraw_and_allow_again(self):
+        self._rule_on()
+        self._record(self.visit)
+        photo = self.visit.photo_ids
+        photo._portal_set_marketing(False)
+        self.assertFalse(photo.marketing_ok)
+        photo._portal_set_marketing(True)
+        self.assertTrue(photo.marketing_ok)
+
+    def test_the_client_authorizes_todays_visit_in_their_portal(self):
+        self._rule_on()
+        self.visit.photo_ids.shared_with_client = True
+        self.other_visit.date = fields.Datetime.now() - timedelta(days=3)
+        self.authenticate("kim_ca", "kim_ca_pw1234")
+        page = self.url_open("/my/records").text
+        self.assertIn("Photos from today", page)
+        self.assertEqual(page.count("photo-authorization"), 1, "only today's visit is offered")
+        self.assertIn("no permission", page)
+        token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+        url = f"/my/records/visit/{self.visit.id}/photo-authorization"
+        response = self.url_open(url, data={"csrf_token": token})
+        self.assertIn("Tick the box", response.text)
+        self.assertFalse(self.visit.photo_auth_ok)
+        response = self.url_open(url, data={"csrf_token": token, "agree": "1"})
+        self.assertIn("Thank you", response.text)
+        self.assertTrue(self.visit.photo_auth_ok)
+        self.assertIn("portal", self.visit.photo_release_ids.signature_method)
+        self.assertTrue(self.visit.photo_ids.marketing_ok)
+        old = self.url_open(f"/my/records/visit/{self.other_visit.id}/photo-authorization",
+                            data={"csrf_token": token, "agree": "1"})
+        self.assertEqual(old.status_code, 404, "a past visit can't be authorized later")
+        self.assertFalse(self.other_visit.photo_auth_ok)

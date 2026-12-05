@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="practice_visit_photo_auth_wizard_view_form" model="ir.ui.view">
+        <field name="name">practice.visit.photo.auth.wizard.form</field>
+        <field name="model">practice.visit.photo.auth.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Record the photo release <field name="partner_id" readonly="1" class="d-inline"
+                   options="{'no_open': True}" /> signed at this visit. This visit's photos,
+                   and any added to it later, may then be used in marketing, except ones the
+                   client withdraws in their portal.</p>
+                <group>
+                    <field name="session_id" />
+                    <field name="method" widget="radio" />
+                    <field name="method_other" invisible="method != 'other'"
+                           required="method == 'other'" />
+                    <field name="notes" placeholder="e.g. where the signed form is kept" />
+                </group>
+                <div class="border rounded p-3 bg-light">
+                    <div class="text-muted small mb-1">Wording the client signed</div>
+                    <field name="form_body" readonly="1" />
+                </div>
+                <footer>
+                    <button name="action_record" type="object" string="Record"
+                            class="btn-primary" />
+                    <button string="Cancel" special="cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

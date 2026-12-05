@@ -150,3 +150,18 @@ class TestPracticeReview(HttpCase):
                                                  "is_published": True})
         self.assertNotIn('id="o_wblog_post_comments"', self.url_open(review.blog_post_id.website_url).text)
         self.assertIn('id="o_wblog_post_comments"', self.url_open(ordinary.website_url).text)
+
+    def test_with_authorization_at_each_visit_only_authorized_photos(self):
+        """A published review is marketing: with photo authorization at each
+        visit, only photos from an authorized visit can be shown."""
+        self.env.company.practice_photo_auth_per_visit = True
+        self.assertFalse(self.Review._choosable_photos(self.client))
+        with self.assertRaises(UserError):
+            self._submit(photos=self.shared_photo)
+        self.shared_photo.session_id._authorize_photos("Signed a paper form at the visit")
+        self.assertEqual(self.Review._choosable_photos(self.client), self.shared_photo)
+        review = self._submit(photos=self.shared_photo)
+        # Withdrawn after writing the review: not shown when it's published.
+        self.shared_photo._portal_set_marketing(False)
+        review.action_publish()
+        self.assertFalse(review.public_attachment_ids)

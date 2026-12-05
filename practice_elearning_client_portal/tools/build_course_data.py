@@ -110,6 +110,29 @@ PORTAL = ('channel_client_portal', "Notes and Photo Permissions",
                     "The client's single \"OK to use photos\" checkbox is replaced by this permission "
                     "per photo, so each one has its own proof."),
         ])),
+        ("Photo authorization at each visit (California)", ''.join([
+            p("In California, a client authorizes marketing use of their photos at the visit the "
+              "photos are taken. Turn this on in " + path("Settings", "Practice Appointments",
+              "Client Photos", "Photo authorization at each visit") + ". It starts on for a "
+              "practice whose company address is in California."),
+            p("With it on, a photo may be used in marketing only when its own visit has an "
+              "authorization. The client gives it at the visit, one of two ways:"),
+            flow(('fa-pencil', "Signs your photo release; you click Record Photo Authorization "
+                               "on the visit"),
+                 ('fa-mobile', "Or gives permission in their portal, on the day of the visit")),
+            p("On the visit, the <strong>Sharing &amp; Marketing</strong> tab says whether it has "
+              "an authorization. <strong>Record Photo Authorization</strong> asks how the client "
+              "signed and shows the wording they signed. That visit's photos, and any you add to it "
+              "later, may then be used, except ones the client withdraws."),
+            callout('fa-ban', "What no longer counts",
+                    "A release ticked Covers All Photos, a release from another visit, and the "
+                    "client allowing a photo in their portal when its visit had no authorization. "
+                    "Turning the setting on ends permission on every photo whose visit has none, and "
+                    "logs it on the photo.", 'warning'),
+            callout('fa-star-o', "Reviews too",
+                    "A published review is marketing: a client can only add photos from an "
+                    "authorized visit, and a photo withdrawn before you publish is left out."),
+        ])),
     ]),
 ], [
     ("You write a note. Who can see it if you don't change anything?",
@@ -120,6 +143,10 @@ PORTAL = ('channel_client_portal', "Notes and Photo Permissions",
     ("Which photos does a client see in their portal?",
      ["Only the ones you tick Shared with Client", "All their photos", "Only after photos",
       "None: photos stay in the office"], 0),
+    ("With photo authorization at each visit on, which photos may you use in marketing?",
+     ["Ones from a visit where the client authorized it, and hasn't withdrawn",
+      "Any photo, if the client signed a release covering all photos",
+      "Any photo the client shared", "Only after photos"], 0),
     ("A client signed a release covering everything from their treatment. What do you do?",
      ["Tick Covers All Photos on the release", "Tick OK for Marketing on each photo",
       "Attach the release to each photo one by one, forever", "Nothing: staff can't record it"], 0),

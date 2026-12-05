@@ -5,7 +5,7 @@ from odoo.tests import TransactionCase, tagged
 from odoo.tools import file_path
 
 MODULE = "practice_elearning_client_portal"
-COURSES = {'channel_client_portal': (2, 3, 'practice_base.group_practice_staff')}  # xmlid: (sections, article lessons, enrolled group)
+COURSES = {'channel_client_portal': (2, 4, 'practice_base.group_practice_staff')}  # xmlid: (sections, article lessons, enrolled group)
 
 
 @tagged("post_install", "-at_install")
@@ -24,7 +24,7 @@ class TestCourses(TransactionCase):
                 for lesson in articles:
                     self.assertTrue(lesson.category_id, f"{lesson.name} has no section")
                 quiz = channel.slide_content_ids.filtered(lambda s: s.slide_category == "quiz")
-                self.assertEqual(len(quiz.question_ids), 4)
+                self.assertEqual(len(quiz.question_ids), 5)
                 for question in quiz.question_ids:
                     self.assertFalse(question.answers_validation_error)
                     self.assertEqual(len(question.answer_ids.filtered("is_correct")), 1)

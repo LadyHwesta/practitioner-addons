@@ -35,5 +35,5 @@ class ClientPhotoReleaseWizard(models.TransientModel):
 
     def action_attach(self):
         self.ensure_one()
-        self.photo_ids._attach_release(self.consent_id)
+        self.photo_ids._attach_release(self.consent_id, strict=True)
         return {"type": "ir.actions.act_window_close"}

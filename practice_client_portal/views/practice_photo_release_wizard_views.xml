@@ -42,13 +42,16 @@
         <field name="inherit_id" ref="practice_base.practice_consent_view_form" />
         <field name="arch" type="xml">
             <field name="signed" position="after">
-                <field name="covers_all_photos" invisible="consent_type != 'photo_release'" />
+                <field name="covers_all_photos" invisible="consent_type != 'photo_release' or session_id" />
+                <field name="session_id" invisible="consent_type != 'photo_release'" />
             </field>
             <xpath expr="//sheet" position="inside">
                 <div class="text-muted small" invisible="consent_type != 'photo_release'">
-                    Ticked: every photo of this client, now and later, may be used in marketing
-                    (except any they withdraw in their portal). Not ticked: attach it to chosen
-                    photos from Photos (select them, then Attach Signed Release).
+                    With a Visit: it covers that visit's photos only. Covers All Photos ticked:
+                    every photo of this client, now and later, may be used in marketing (except
+                    any they withdraw in their portal), unless photo authorization at each visit
+                    is on. Neither: attach it to chosen photos from Photos (select them, then
+                    Attach Signed Release).
                 </div>
             </xpath>
             <xpath expr="//sheet/*[1]" position="before">

@@ -8,6 +8,20 @@
         <field name="arch" type="xml">
             <page name="after_photos" position="after">
                 <page string="Sharing &amp; Marketing" name="photo_sharing">
+                    <field name="photo_auth_ok" invisible="1" />
+                    <field name="company_photo_auth_per_visit" invisible="1" />
+                    <div class="alert alert-success d-flex align-items-center gap-2" role="status"
+                         invisible="not photo_auth_ok">
+                        The client authorized marketing use of this visit's photos.
+                    </div>
+                    <div class="alert alert-info d-flex flex-wrap align-items-center gap-2"
+                         role="status" invisible="photo_auth_ok or not company_photo_auth_per_visit">
+                        <span>No photo authorization for this visit: its photos can't be used in
+                        marketing. The client authorizes it at the visit, on a signed release or
+                        in their portal that day.</span>
+                        <button name="action_record_photo_auth" type="object"
+                                string="Record Photo Authorization" class="btn-secondary btn-sm" />
+                    </div>
                     <p class="text-muted">Tick a photo to show it in the client's portal, where
                     they can allow its use in marketing.</p>
                     <field name="photo_ids" context="{'tree_view_ref': 'practice_client_portal.practice_photo_view_list'}" />

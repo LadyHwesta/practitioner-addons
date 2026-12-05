@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "eLearning: Notes and Photo Permissions",
-    "version": "19.0.2.0.0",
+    "version": "19.0.2.1.0",
     "category": "Website/eLearning",
     "summary": "eLearning course: internal and shared client notes, sharing photos, "
                "and clients' permission to use photos in marketing",

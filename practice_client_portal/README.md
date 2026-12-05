@@ -43,6 +43,26 @@ One record per session before/after photo, kept in step with the session
   client can allow a withdrawn photo again. Unsigning or deleting a release
   ends the permission it gave, on every photo it covered. Every change is
   logged on the photo.
+- **Photo authorization at each visit** (`res.company.practice_photo_auth_per_visit`,
+  Settings › Practice Appointments › Client Photos; turned on at install and
+  on upgrade for a company in California). California requires the client to
+  authorize marketing use at the visit the photo is taken (her requirement,
+  2026-11-28; California only, 2026-11-30). With it on, a photo may be used
+  only when its visit (`practice.session`) has a signed Photo Release tied to
+  it (`practice.consent.session_id`, `photo_auth_ok`):
+  - staff record it with **Record Photo Authorization** on the visit's
+    Sharing & Marketing tab (`practice.visit.photo.auth.wizard`: how it was
+    signed, the wording shown), or the client gives it in their portal under
+    My Records, only on the day of the visit (company time zone);
+  - a visit's release covers that visit's photos only, including ones added
+    later; a release ticked Covers All Photos, another visit's release (refused
+    when attached by hand) and the client allowing a photo from an
+    unauthorized visit no longer count; withdrawing still works;
+  - turning it on ends permission on every photo whose visit has none,
+    logged on the photo;
+  - `practice_review`: a published review is marketing, so only photos from an
+    authorized visit can be chosen, and photos withdrawn before publishing are
+    left out.
 
 The client-level "OK to Use Photos for Marketing/Portfolio" checkbox from
 `practice_base` is hidden: permission is per photo now, each with its proof.

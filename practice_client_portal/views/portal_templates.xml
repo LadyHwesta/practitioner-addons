@@ -36,6 +36,27 @@
             </div>
 
             <h5 class="mt-4" id="photos">Your photos</h5>
+            <div t-if="error" class="alert alert-warning" role="alert" t-out="error" />
+            <div t-if="authorized" class="alert alert-success" role="status">
+                Thank you. Your provider may use the photos from today's visit in their marketing.
+                You can still withdraw any photo below.
+            </div>
+            <div t-foreach="visits_to_authorize" t-as="visit" class="border rounded p-3 mb-3">
+                <h6>Photos from today's visit</h6>
+                <p class="small mb-2">Your provider asks whether they may use the photos taken
+                    today in their marketing. Nothing is used without your permission.</p>
+                <div class="small border-start ps-2 mb-2" t-out="release_wording" />
+                <form method="post" t-attf-action="/my/records/visit/#{visit.id}/photo-authorization">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="agree" value="1"
+                               t-attf-id="agree_#{visit.id}" />
+                        <label class="form-check-label" t-attf-for="agree_#{visit.id}">I give
+                            this permission for the photos from today's visit.</label>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">Give permission</button>
+                </form>
+            </div>
             <p t-if="not photos" class="text-muted">No photos shared with you yet.</p>
             <p t-if="photos" class="text-muted">
                 You decide which photos your provider may use in their marketing, such as their
@@ -58,6 +79,10 @@
                                 <div class="badge text-bg-success mb-2">OK to use in marketing</div>
                                 <input type="hidden" name="allow" value="0" />
                                 <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Withdraw permission</button>
+                            </t>
+                            <t t-elif="photo_rule and not photo.session_id.photo_auth_ok">
+                                <div class="small text-muted">Not used in marketing: no permission
+                                    was given at this visit.</div>
                             </t>
                             <t t-else="">
                                 <input type="hidden" name="allow" value="1" />

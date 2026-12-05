@@ -93,8 +93,7 @@ class PracticeReview(models.Model):
             raise UserError(_("Choose 1 to 5 stars."))
         if not (title or "").strip() or not (body or "").strip():
             raise UserError(_("Give your review a title and a few words."))
-        allowed = self.env["practice.photo"].sudo().search([
-            ("partner_id", "=", partner.id), ("shared_with_client", "=", True)])
+        allowed = self._choosable_photos(partner)
         if photos - allowed:
             raise UserError(_("You can only add your own photos."))
         review = self.sudo().create({
@@ -105,6 +104,17 @@ class PracticeReview(models.Model):
         })
         review._notify_moderator()
         return review
+
+    @api.model
+    def _choosable_photos(self, partner):
+        """The client's shared photos; with photo authorization at each visit
+        (a published review is marketing), only ones from an authorized visit
+        that the client hasn't withdrawn."""
+        Photo = self.env["practice.photo"].sudo()
+        photos = Photo.search([("partner_id", "=", partner.id), ("shared_with_client", "=", True)])
+        if Photo._per_visit_rule():
+            photos = photos.filtered("marketing_ok")
+        return photos
 
     @api.model
     def _default_shown_as(self, partner):
@@ -179,7 +189,12 @@ class PracticeReview(models.Model):
         """Published reviews show copies of the chosen photos; the originals
         stay private session attachments."""
         copies = self.env["ir.attachment"]
-        for photo in self.sudo().photo_ids:
+        photos = self.sudo().photo_ids
+        if photos._per_visit_rule():
+            # Only photos still allowed for marketing (authorized at their
+            # visit, not withdrawn since the review was written).
+            photos = photos.filtered("marketing_ok")
+        for photo in photos:
             source = photo.attachment_id
             copies |= self.env["ir.attachment"].sudo().create({
                 "name": "review-%s-%s" % (self.id, source.name or photo.id),

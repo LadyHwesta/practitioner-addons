@@ -43,8 +43,7 @@ class PracticeReviewPortal(CustomerPortal):
         practitioner = request.env["practice.practitioner"].sudo().browse(practitioner_id).exists()
         if not practitioner or practitioner not in Review._reviewable_practitioners(partner):
             return request.redirect("/my/reviews")
-        photos = request.env["practice.photo"].sudo().search([
-            ("partner_id", "=", partner.id), ("shared_with_client", "=", True)])
+        photos = Review._choosable_photos(partner)
         error = None
         if request.httprequest.method == "POST":
             chosen = photos.filtered(

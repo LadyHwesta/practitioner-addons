@@ -50,12 +50,20 @@
         <field name="sequence">23</field>
         <field name="html_content" type="html"><div class="oe-course-content"><p>A photo may be used on your website, portfolio or social media only with the client's permission, and every photo shows whether you have it:</p><div class="oe-diagram"><div class="oe-flow"><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-user" /></span>The client ticks it in their portal</div><span class="oe-flow-arrow"><i class="fa fa-long-arrow-right" /></span><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-file-text-o" /></span>Or you attach their signed photo release</div></div></div><div class="oe-diagram"><img src="/practice_elearning_client_portal/static/img/photos.png" alt="Photos with their marketing permission" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>the green badge says who gave permission, and since when.</p></div><p>Nobody else can tick it: staff record permission only from a signed <strong>Photo Release</strong> consent, and one release goes a long way:</p><div class="oe-diagram"><div class="oe-flow"><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-check-square-o" /></span>Covers All Photos ticked: every photo, now and later</div><span class="oe-flow-arrow"><i class="fa fa-long-arrow-right" /></span><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-files-o" /></span>Or select photos, then Attach Signed Release</div></div></div><p>Tick <strong>Covers All Photos</strong> on the release when it covers everything from their treatment: each new photo is covered as you add it. For a release that covers only some photos, select them in <span class="oe-path">Practice › Records › Photos</span>, then <span class="oe-path">Actions › Attach Signed Release</span>. To find photos you may use, filter <strong>OK for Marketing</strong>.</p><div class="oe-callout oe-callout-warning"><span class="oe-callout-icon"><i class="fa fa-undo" /></span><div><span class="oe-callout-label">When a client withdraws it</span><p>The badge goes and the change is logged on the photo. A release doesn't override the client: only they can allow that photo again. Stop using it, and take it down where you can. If the release itself is withdrawn, every photo it covered loses its permission.</p></div></div><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-info-circle" /></span><div><span class="oe-callout-label">The old checkbox</span><p>The client's single "OK to use photos" checkbox is replaced by this permission per photo, so each one has its own proof.</p></div></div></div></field>
     </record>
+    <record id="channel_client_portal_s2_l3" model="slide.slide">
+        <field name="channel_id" ref="channel_client_portal" />
+        <field name="is_published" eval="True" />
+        <field name="name">Photo authorization at each visit (California)</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">24</field>
+        <field name="html_content" type="html"><div class="oe-course-content"><p>In California, a client authorizes marketing use of their photos at the visit the photos are taken. Turn this on in <span class="oe-path">Settings › Practice Appointments › Client Photos › Photo authorization at each visit</span>. It starts on for a practice whose company address is in California.</p><p>With it on, a photo may be used in marketing only when its own visit has an authorization. The client gives it at the visit, one of two ways:</p><div class="oe-diagram"><div class="oe-flow"><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-pencil" /></span>Signs your photo release; you click Record Photo Authorization on the visit</div><span class="oe-flow-arrow"><i class="fa fa-long-arrow-right" /></span><div class="oe-flow-step"><span class="oe-flow-step-icon"><i class="fa fa-mobile" /></span>Or gives permission in their portal, on the day of the visit</div></div></div><p>On the visit, the <strong>Sharing &amp; Marketing</strong> tab says whether it has an authorization. <strong>Record Photo Authorization</strong> asks how the client signed and shows the wording they signed. That visit's photos, and any you add to it later, may then be used, except ones the client withdraws.</p><div class="oe-callout oe-callout-warning"><span class="oe-callout-icon"><i class="fa fa-ban" /></span><div><span class="oe-callout-label">What no longer counts</span><p>A release ticked Covers All Photos, a release from another visit, and the client allowing a photo in their portal when its visit had no authorization. Turning the setting on ends permission on every photo whose visit has none, and logs it on the photo.</p></div></div><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-star-o" /></span><div><span class="oe-callout-label">Reviews too</span><p>A published review is marketing: a client can only add photos from an authorized visit, and a photo withdrawn before you publish is left out.</p></div></div></div></field>
+    </record>
     <record id="channel_client_portal_quiz" model="slide.slide">
         <field name="channel_id" ref="channel_client_portal" />
         <field name="is_published" eval="True" />
         <field name="name">Check what you've learned</field>
         <field name="slide_category">quiz</field>
-        <field name="sequence">73</field>
+        <field name="sequence">74</field>
     </record>
     <record id="channel_client_portal_q1" model="slide.question">
         <field name="slide_id" ref="channel_client_portal_quiz" />
@@ -147,28 +155,57 @@
     <record id="channel_client_portal_q4" model="slide.question">
         <field name="slide_id" ref="channel_client_portal_quiz" />
         <field name="sequence">4</field>
-        <field name="question">A client signed a release covering everything from their treatment. What do you do?</field>
+        <field name="question">With photo authorization at each visit on, which photos may you use in marketing?</field>
     </record>
     <record id="channel_client_portal_q4_a1" model="slide.answer">
         <field name="question_id" ref="channel_client_portal_q4" />
         <field name="sequence">1</field>
-        <field name="text_value">Tick Covers All Photos on the release</field>
+        <field name="text_value">Ones from a visit where the client authorized it, and hasn't withdrawn</field>
         <field name="is_correct" eval="True" />
     </record>
     <record id="channel_client_portal_q4_a2" model="slide.answer">
         <field name="question_id" ref="channel_client_portal_q4" />
         <field name="sequence">2</field>
-        <field name="text_value">Tick OK for Marketing on each photo</field>
+        <field name="text_value">Any photo, if the client signed a release covering all photos</field>
         <field name="is_correct" eval="False" />
     </record>
     <record id="channel_client_portal_q4_a3" model="slide.answer">
         <field name="question_id" ref="channel_client_portal_q4" />
         <field name="sequence">3</field>
-        <field name="text_value">Attach the release to each photo one by one, forever</field>
+        <field name="text_value">Any photo the client shared</field>
         <field name="is_correct" eval="False" />
     </record>
     <record id="channel_client_portal_q4_a4" model="slide.answer">
         <field name="question_id" ref="channel_client_portal_q4" />
+        <field name="sequence">4</field>
+        <field name="text_value">Only after photos</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="channel_client_portal_q5" model="slide.question">
+        <field name="slide_id" ref="channel_client_portal_quiz" />
+        <field name="sequence">5</field>
+        <field name="question">A client signed a release covering everything from their treatment. What do you do?</field>
+    </record>
+    <record id="channel_client_portal_q5_a1" model="slide.answer">
+        <field name="question_id" ref="channel_client_portal_q5" />
+        <field name="sequence">1</field>
+        <field name="text_value">Tick Covers All Photos on the release</field>
+        <field name="is_correct" eval="True" />
+    </record>
+    <record id="channel_client_portal_q5_a2" model="slide.answer">
+        <field name="question_id" ref="channel_client_portal_q5" />
+        <field name="sequence">2</field>
+        <field name="text_value">Tick OK for Marketing on each photo</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="channel_client_portal_q5_a3" model="slide.answer">
+        <field name="question_id" ref="channel_client_portal_q5" />
+        <field name="sequence">3</field>
+        <field name="text_value">Attach the release to each photo one by one, forever</field>
+        <field name="is_correct" eval="False" />
+    </record>
+    <record id="channel_client_portal_q5_a4" model="slide.answer">
+        <field name="question_id" ref="channel_client_portal_q5" />
         <field name="sequence">4</field>
         <field name="text_value">Nothing: staff can't record it</field>
         <field name="is_correct" eval="False" />

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Practitioner Suite - Reviews",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Services",
     "summary": "Clients review their practitioner in the portal; staff check each review "
                "before it's published to a reviews blog with comments off",
