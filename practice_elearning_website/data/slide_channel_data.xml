@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+
+    <record id="channel_practice_website" model="slide.channel">
+        <field name="name">Your Practice Website</field>
+        <field name="image_1920" type="base64" file="practice_elearning_website/static/img/cover_practice_website.png" />
+        <field name="channel_type">training</field>
+        <field name="description" type="html"><p>Set up the practice website in one screen, what it reads live from your records, and how services, practitioners and booking show on it.</p></field>
+        <field name="visibility">members</field>
+        <field name="enroll">invite</field>
+        <field name="is_published" eval="True" />
+        <field name="enroll_group_ids" eval="[(6, 0, [ref('website.group_website_designer')])]" />
+    </record>
+    <record id="channel_practice_website_s1" model="slide.slide">
+        <field name="channel_id" ref="channel_practice_website" />
+        <field name="is_published" eval="True" />
+        <field name="name">Your website</field>
+        <field name="is_category" eval="True" />
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="channel_practice_website_l1" model="slide.slide">
+        <field name="channel_id" ref="channel_practice_website" />
+        <field name="is_published" eval="True" />
+        <field name="name">Set up the website in one screen</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">11</field>
+        <field name="html_content" type="html"><div class="oe-course-content"><p>Everything for a first website is on one screen: <span class="oe-path">Website › Configuration › Website Setup</span>.</p><ul><li><strong>Your Business:</strong> name, phone, email, address, the <strong>Opening Hours</strong> to show (a working schedule) and a one-line <strong>Tagline</strong>.</li><li><strong>Look:</strong> your logo and favicon, a colour palette (or <strong>My own colours</strong>) and a font pair.</li><li><strong>Social Links</strong> and <strong>Customer Accounts</strong>: whether new visitors can create an account themselves.</li></ul><div class="oe-diagram"><img src="/practice_elearning_website/static/img/website_setup.png" alt="The Website Setup screen" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>the Website Setup screen.</p></div><p>Then click <strong>Set Up My Website</strong>. It applies the colours and fonts, builds the home page, Contact Us, the header button and the footer, and puts the menu in order. The other buttons do one of those steps at a time.</p><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-image" /></span><div><span class="oe-callout-label">No logo yet?</span><p>Until you upload one, the website shows your business name in its place.</p></div></div></div></field>
+    </record>
+
+    <record id="channel_practice_website_l2" model="slide.slide">
+        <field name="channel_id" ref="channel_practice_website" />
+        <field name="is_published" eval="True" />
+        <field name="name">What stays live, and what you edit</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">12</field>
+        <field name="html_content" type="html"><div class="oe-course-content"><p>The website reads these straight from your records, so changing them in the backend changes the website too:</p><ul><li>business name, address (with a <strong>Get directions</strong> link), phone, email, opening hours and social links, in the header, footer and on Contact Us;</li><li>your services, practitioners and published reviews on the home page.</li></ul><div class="oe-diagram"><img src="/practice_elearning_website/static/img/website_home.png" alt="The home page of a practice website" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>a home page built by Website Setup.</p></div><p>The big title area at the top, and space below each section, are yours to edit in the website editor. Add your own photos, text and blocks there.</p><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-shield" /></span><div><span class="oe-callout-label">Your edits are safe</span><p>If you change a page in the website editor, Build Pages leaves it alone from then on. Rebuild Menu only touches the menu items it made; items you added yourself stay.</p></div></div></div></field>
+    </record>
+
+    <record id="channel_practice_website_l3" model="slide.slide">
+        <field name="channel_id" ref="channel_practice_website" />
+        <field name="is_published" eval="True" />
+        <field name="name">Services, practitioners and booking</field>
+        <field name="slide_category">article</field>
+        <field name="sequence">13</field>
+        <field name="html_content" type="html"><div class="oe-course-content"><p>The <strong>Services</strong> page lists every service with <strong>Show on Website</strong> on (<span class="oe-path">Practice › Configuration › Services</span>): its length, price, the <strong>Website Description</strong> and who offers it, with a <strong>Book</strong> button into client booking.</p><div class="oe-diagram"><img src="/practice_elearning_website/static/img/website_services.png" alt="The Services page" class="img-fluid" /><p class="oe-diagram-caption"><span class="oe-diagram-caption-tag">Screenshot</span>the Services page.</p></div><ul><li>A service that needs a test or signed consent first says <strong>Starts with a consultation</strong> instead of offering a Book button to new visitors.</li><li>The <strong>Practitioners</strong> page shows each practitioner with <strong>Show on Website</strong> on, with their photo, <strong>Title</strong>, <strong>Short Bio</strong>, services and star rating. Fill these in on the practitioner's form, in its Website section.</li></ul><div class="oe-callout"><span class="oe-callout-icon"><i class="fa fa-user-plus" /></span><div><span class="oe-callout-label">New clients</span><p>With Customer Accounts set to <strong>On invitation</strong>, new visitors are asked to call or send a message to book their first visit. Set it to <strong>Free sign up</strong> to let them create an account and book online straight away.</p></div></div></div></field>
+    </record>
+
+    <record id="channel_practice_website_quiz" model="slide.slide">
+        <field name="channel_id" ref="channel_practice_website" />
+        <field name="is_published" eval="True" />
+        <field name="name">Check what you've learned</field>
+        <field name="slide_category">quiz</field>
+        <field name="sequence">62</field>
+    </record>
+
+    <record id="channel_practice_website_q1" model="slide.question">
+        <field name="slide_id" ref="channel_practice_website_quiz" />
+        <field name="sequence">1</field>
+        <field name="question">Where do you change the phone number shown on the website?</field>
+    </record>
+
+    <record id="channel_practice_website_q1_a1" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q1" />
+        <field name="sequence">1</field>
+        <field name="text_value">In Website Setup or on the company: the website updates by itself</field>
+        <field name="is_correct" eval="True" />
+    </record>
+
+    <record id="channel_practice_website_q1_a2" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q1" />
+        <field name="sequence">2</field>
+        <field name="text_value">In the website editor, on every page</field>
+        <field name="is_correct" eval="False" />
+    </record>
+
+    <record id="channel_practice_website_q1_a3" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q1" />
+        <field name="sequence">3</field>
+        <field name="text_value">Only by rebuilding the pages</field>
+        <field name="is_correct" eval="False" />
+    </record>
+
+    <record id="channel_practice_website_q2" model="slide.question">
+        <field name="slide_id" ref="channel_practice_website_quiz" />
+        <field name="sequence">2</field>
+        <field name="question">You changed the home page in the website editor. What does Build Pages do to it now?</field>
+    </record>
+
+    <record id="channel_practice_website_q2_a1" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q2" />
+        <field name="sequence">1</field>
+        <field name="text_value">Leaves it as you made it</field>
+        <field name="is_correct" eval="True" />
+    </record>
+
+    <record id="channel_practice_website_q2_a2" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q2" />
+        <field name="sequence">2</field>
+        <field name="text_value">Replaces it with the starter page</field>
+        <field name="is_correct" eval="False" />
+    </record>
+
+    <record id="channel_practice_website_q2_a3" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q2" />
+        <field name="sequence">3</field>
+        <field name="text_value">Deletes your changes and the menu</field>
+        <field name="is_correct" eval="False" />
+    </record>
+
+    <record id="channel_practice_website_q3" model="slide.question">
+        <field name="slide_id" ref="channel_practice_website_quiz" />
+        <field name="sequence">3</field>
+        <field name="question">A service needs a pre-treatment test. What does a new visitor see on the Services page?</field>
+    </record>
+
+    <record id="channel_practice_website_q3_a1" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q3" />
+        <field name="sequence">1</field>
+        <field name="text_value">Starts with a consultation, with a link to ask</field>
+        <field name="is_correct" eval="True" />
+    </record>
+
+    <record id="channel_practice_website_q3_a2" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q3" />
+        <field name="sequence">2</field>
+        <field name="text_value">A Book button like any other service</field>
+        <field name="is_correct" eval="False" />
+    </record>
+
+    <record id="channel_practice_website_q3_a3" model="slide.answer">
+        <field name="question_id" ref="channel_practice_website_q3" />
+        <field name="sequence">3</field>
+        <field name="text_value">Nothing: the service is hidden</field>
+        <field name="is_correct" eval="False" />
+    </record>
+
+</odoo>

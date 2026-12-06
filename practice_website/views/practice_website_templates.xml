@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- How a visitor books: logged-in clients go straight to booking. -->
+    <template id="booking_note" name="Practice: How to Book">
+        <div class="alert alert-light border mb-4 o_practice_booking_note" role="note">
+            <t t-if="not request.env.user._is_public()">
+                Pick a service and click <b>Book</b> to choose a time.
+            </t>
+            <t t-elif="website.auth_signup_uninvited == 'b2c'">
+                <b>New here?</b> Click <b>Book</b> on a service, then create an account to choose a time.
+                Already a client? <a href="/web/login?redirect=/my/book">Log in</a>.
+            </t>
+            <t t-else="">
+                <b>New client?</b>
+                <t t-if="res_company.phone">Call us at <a t-att-href="'tel:%s' % res_company.phone" t-out="res_company.phone"/> or</t>
+                <a href="/contactus">send us a message</a> to book your first visit.
+                Already a client? <a href="/web/login?redirect=/my/book">Log in</a> to book online.
+            </t>
+        </div>
+    </template>
+
+    <template id="service_cards" name="Practice: Service Cards">
+        <div class="row g-4">
+            <div t-foreach="services" t-as="service" class="col-md-6 col-lg-4">
+                <div class="card o_starter_card shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5 card-title" t-out="service.name"/>
+                        <p class="text-muted small mb-2">
+                            <t t-set="minutes" t-value="round(service.duration * 60)"/>
+                            <t t-if="minutes % 60 == 0"><t t-out="minutes // 60"/> h</t>
+                            <t t-elif="minutes &gt; 60"><t t-out="minutes // 60"/> h <t t-out="minutes % 60"/> min</t>
+                            <t t-else=""><t t-out="minutes"/> min</t>
+                            <t t-set="price" t-value="service._website_price()"/>
+                            <t t-if="price"> · <span t-out="price" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></t>
+                        </p>
+                        <p t-if="service.website_description" class="card-text" t-out="service.website_description"/>
+                        <p t-if="service.practitioner_ids" class="small text-muted">
+                            With <t t-out="', '.join(service.practitioner_ids.filtered('website_published').mapped('display_name'))"/>
+                        </p>
+                        <div class="mt-auto pt-2">
+                            <t t-if="service.bookable_online and not (service.requires_test or service.requires_treatment_consent)">
+                                <a t-attf-href="/my/book/{{ service.id }}" class="btn btn-primary">Book</a>
+                            </t>
+                            <t t-else="">
+                                <p class="small mb-2">Starts with a consultation. <a href="/contactus">Ask us</a> to arrange it.</p>
+                                <a t-if="service.bookable_online and not request.env.user._is_public()"
+                                   t-attf-href="/my/book/{{ service.id }}" class="btn btn-outline-primary btn-sm">Book (existing clients)</a>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="stars" name="Practice: Stars">
+        <span class="o_practice_stars text-nowrap" t-att-aria-label="'%s out of 5 stars' % rating">
+            <t t-foreach="range(1, 6)" t-as="i">
+                <i t-attf-class="fa {{ 'fa-star' if rating &gt;= i else ('fa-star-half-o' if rating &gt;= i - 0.5 else 'fa-star-o') }}"/>
+            </t>
+        </span>
+    </template>
+
+    <template id="practitioner_cards" name="Practice: Practitioner Cards">
+        <div class="row g-4">
+            <div t-foreach="practitioners" t-as="practitioner" class="col-md-6 col-lg-4">
+                <div class="card o_starter_card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <img t-attf-src="/practitioners/{{ practitioner.id }}/photo"
+                                 class="rounded-circle o_starter_card_img me-3" loading="lazy"
+                                 t-att-alt="practitioner.display_name"/>
+                            <div>
+                                <h3 class="h5 mb-0" t-out="practitioner.display_name"/>
+                                <div t-if="practitioner.website_title" class="text-muted small" t-out="practitioner.website_title"/>
+                                <t t-set="rating_info" t-value="practitioner._website_rating()"/>
+                                <div t-if="rating_info[1]" class="small mt-1">
+                                    <t t-call="practice_website.stars"><t t-set="rating" t-value="rating_info[0]"/></t>
+                                    <t t-set="reviews_url" t-value="practitioner._website_reviews_url()"/>
+                                    <a t-if="reviews_url" t-att-href="reviews_url" class="ms-1">
+                                        <t t-out="rating_info[1]"/> <t t-if="rating_info[1] == 1">review</t><t t-else="">reviews</t>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <p t-if="practitioner.website_bio and not short" class="card-text" t-out="practitioner.website_bio"/>
+                        <t t-set="their_services" t-value="practitioner._website_services()"/>
+                        <p t-if="their_services and not short" class="small text-muted mb-0">
+                            <t t-out="', '.join(their_services.mapped('name'))"/>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="review_cards" name="Practice: Latest Reviews">
+        <div class="row g-4">
+            <div t-foreach="reviews" t-as="review" class="col-md-4">
+                <figure class="card o_starter_card shadow-sm mb-0">
+                    <div class="card-body">
+                        <t t-call="practice_website.stars"><t t-set="rating" t-value="review.rating"/></t>
+                        <h3 class="h6 mt-2" t-out="review.title"/>
+                        <blockquote class="mb-2">
+                            <p class="mb-0" t-out="review.body if len(review.body) &lt;= 220 else review.body[:217].rsplit(' ', 1)[0] + '…'"/>
+                        </blockquote>
+                        <figcaption class="small text-muted">
+                            <t t-out="review.display_name_public"/>, about <t t-out="review.practitioner_id.display_name"/>
+                            · <a t-att-href="review.blog_post_id.website_url">Read</a>
+                        </figcaption>
+                    </div>
+                </figure>
+            </div>
+        </div>
+    </template>
+
+    <!-- Home page sections, live. -->
+    <template id="home_sections" inherit_id="website_starter.home_sections" name="Practice: Home Sections">
+        <xpath expr="." position="inside">
+            <t t-set="home_services" t-value="request.env['practice.service'].sudo().search([('website_published', '=', True)], limit=6)"/>
+            <section t-if="home_services" class="pt64 pb48 o_practice_home_services">
+                <div class="container">
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <h2 class="mb-0">Services</h2>
+                        <a href="/services">All services</a>
+                    </div>
+                    <t t-call="practice_website.service_cards"><t t-set="services" t-value="home_services"/></t>
+                </div>
+            </section>
+            <t t-set="home_practitioners" t-value="request.env['practice.practitioner'].sudo().search([('website_published', '=', True)], order='display_name', limit=6)"/>
+            <section t-if="home_practitioners" class="o_cc o_cc2 pt64 pb48 o_practice_home_practitioners">
+                <div class="container">
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <h2 class="mb-0">Meet the team</h2>
+                        <a href="/practitioners">More about us</a>
+                    </div>
+                    <t t-call="practice_website.practitioner_cards">
+                        <t t-set="practitioners" t-value="home_practitioners"/>
+                        <t t-set="short" t-value="True"/>
+                    </t>
+                </div>
+            </section>
+            <t t-set="home_reviews" t-value="website._practice_latest_reviews()"/>
+            <section t-if="home_reviews" class="pt64 pb48 o_practice_home_reviews">
+                <div class="container">
+                    <h2 class="mb-4">What clients say</h2>
+                    <t t-call="practice_website.review_cards"><t t-set="reviews" t-value="home_reviews"/></t>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <template id="services_page" name="Practice: Services">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Services</t>
+            <div id="wrap" class="o_starter_page">
+                <div class="oe_structure" id="oe_structure_practice_services_top">
+                    <section class="s_title o_cc o_cc2 pt48 pb32" data-snippet="s_title" data-name="Title">
+                        <div class="container">
+                            <h1>Services</h1>
+                        </div>
+                    </section>
+                </div>
+                <section class="pt40 pb48">
+                    <div class="container">
+                        <t t-call="practice_website.booking_note"/>
+                        <t t-if="services" t-call="practice_website.service_cards"/>
+                        <p t-else="" class="text-muted">Services are coming soon. <a href="/contactus">Contact us</a> in the meantime.</p>
+                    </div>
+                </section>
+                <div class="oe_structure" id="oe_structure_practice_services_bottom"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="practitioners_page" name="Practice: Practitioners">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Practitioners</t>
+            <div id="wrap" class="o_starter_page">
+                <div class="oe_structure" id="oe_structure_practice_practitioners_top">
+                    <section class="s_title o_cc o_cc2 pt48 pb32" data-snippet="s_title" data-name="Title">
+                        <div class="container">
+                            <h1>Our practitioners</h1>
+                        </div>
+                    </section>
+                </div>
+                <section class="pt40 pb48">
+                    <div class="container">
+                        <t t-call="practice_website.practitioner_cards"/>
+                        <p class="mt-4"><a href="/services" class="btn btn-primary">Book a Visit</a></p>
+                    </div>
+                </section>
+                <div class="oe_structure" id="oe_structure_practice_practitioners_bottom"/>
+            </div>
+        </t>
+    </template>
+</odoo>

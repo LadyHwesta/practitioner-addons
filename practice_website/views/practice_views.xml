@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="practice_practitioner_view_form_website" model="ir.ui.view">
+        <field name="model">practice.practitioner</field>
+        <field name="inherit_id" ref="practice_base.practice_practitioner_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <field name="website_photo" widget="image" class="oe_avatar"
+                       options="{'preview_image': 'website_photo'}"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Website">
+                    <group>
+                        <field name="website_published" widget="boolean_toggle"/>
+                        <field name="website_title" placeholder="Licensed Massage Therapist"/>
+                    </group>
+                    <group>
+                        <field name="website_bio" placeholder="A few sentences about them for the Practitioners page"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="practice_service_view_form_website" model="ir.ui.view">
+        <field name="model">practice.service</field>
+        <field name="inherit_id" ref="practice_appointment.practice_service_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Website">
+                    <field name="website_published" widget="boolean_toggle"/>
+                    <field name="website_description"
+                           placeholder="What it is and who it's for, in a few sentences"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="practice_service_view_list_website" model="ir.ui.view">
+        <field name="model">practice.service</field>
+        <field name="inherit_id" ref="practice_appointment.practice_service_view_list"/>
+        <field name="arch" type="xml">
+            <field name="bookable_online" position="after">
+                <field name="website_published" widget="boolean_toggle" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>
